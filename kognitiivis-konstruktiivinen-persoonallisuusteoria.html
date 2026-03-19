@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kognitiivis-konstruktiivinen persoonallisuusteoria</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;600&family=Fira+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --paper: #f5f0e8;
+    --cream: #ede8da;
+    --teal: #1a6b72;
+    --teal-light: #2a8f99;
+    --gold: #c9973d;
+    --gold-light: #e8c06a;
+    --rose: #b5474e;
+    --rose-light: #d4737a;
+    --muted: #6b6560;
+    --border: #c8bfaa;
+    --highlight: #fff8e1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 12px,
+      rgba(255,255,255,0.03) 12px,
+      rgba(255,255,255,0.03) 13px
+    );
+  }
+  header .kurssi-tag {
+    font-family: 'Fira Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+    position: relative;
+  }
+  header .subtitle {
+    color: rgba(245,240,232,0.65);
+    font-size: 1rem;
+    font-weight: 300;
+    position: relative;
+  }
+  header .meta-row {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  header .meta-item {
+    font-size: 0.8rem;
+    color: rgba(245,240,232,0.5);
+    font-family: 'Fira Mono', monospace;
+  }
+  header .meta-item span { color: var(--gold-light); font-weight: 500; }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap {
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .progress-label {
+    font-size: 0.78rem;
+    font-family: 'Fira Mono', monospace;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light));
+    border-radius: 3px;
+    transition: width 0.6s ease;
+    width: 0%;
+  }
+  .progress-pct {
+    font-family: 'Fira Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--teal);
+    font-weight: 500;
+    min-width: 3em;
+  }
+
+  /* ── NAV TABS ── */
+  .tab-nav {
+    display: flex;
+    overflow-x: auto;
+    background: var(--cream);
+    border-bottom: 2px solid var(--border);
+    padding: 0 1.5rem;
+    gap: 0;
+    scrollbar-width: none;
+  }
+  .tab-nav::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 0.9rem 1.25rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    margin-bottom: -2px;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .tab-btn:hover { color: var(--teal); }
+  .tab-btn.active {
+    color: var(--teal);
+    border-bottom-color: var(--teal);
+  }
+  .tab-btn .tab-num {
+    font-family: 'Fira Mono', monospace;
+    font-size: 0.7rem;
+    background: var(--teal);
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .tab-btn.active .tab-num,
+  .tab-btn.done .tab-num { opacity: 1; background: var(--gold); }
+
+  /* ── PANELS ── */
+  .panel { display: none; max-width: 820px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+  .panel.active { display: block; }
+
+  /* ── SECTION HEADINGS ── */
+  .section-label {
+    font-family: 'Fira Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+  h2.panel-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  h3.sub-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    color: var(--teal);
+    margin: 2rem 0 0.75rem;
+  }
+
+  /* ── CONTENT BLOCKS ── */
+  .prose p { margin-bottom: 1rem; color: #2a2a3e; }
+  .prose p:last-child { margin-bottom: 0; }
+
+  .callout {
+    border-left: 4px solid var(--gold);
+    background: var(--highlight);
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .callout.teal { border-left-color: var(--teal); background: #e8f4f5; }
+  .callout.rose { border-left-color: var(--rose); background: #fdf0f0; }
+  .callout .callout-label {
+    font-family: 'Fira Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+    font-weight: 500;
+  }
+  .callout.teal .callout-label { color: var(--teal); }
+  .callout.rose .callout-label { color: var(--rose); }
+  .callout p { margin: 0; font-size: 0.95rem; }
+
+  /* ── CARDS ── */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .card.teal::before { background: var(--teal); }
+  .card.gold::before { background: var(--gold); }
+  .card.rose::before { background: var(--rose); }
+  .card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    margin-bottom: 0.5rem;
+    color: var(--ink);
+  }
+  .card p { font-size: 0.9rem; color: var(--muted); margin: 0; }
+
+  /* ── THEORIST PROFILE ── */
+  .theorist {
+    display: flex;
+    gap: 1.25rem;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    align-items: flex-start;
+  }
+  .theorist-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: white;
+    font-weight: 700;
+  }
+  .theorist-avatar.teal { background: var(--teal); }
+  .theorist-avatar.rose { background: var(--rose); }
+  .theorist-avatar.gold { background: var(--gold); }
+  .theorist-info h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.2rem;
+  }
+  .theorist-info .years {
+    font-family: 'Fira Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .theorist-info p { font-size: 0.9rem; color: #444; margin: 0; }
+
+  /* ── CONCEPT ACCORDION ── */
+  .accordion { margin: 1.5rem 0; }
+  .acc-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    overflow: hidden;
+  }
+  .acc-header {
+    width: 100%;
+    background: white;
+    border: none;
+    text-align: left;
+    padding: 1rem 1.25rem;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s;
+  }
+  .acc-header:hover { background: var(--cream); }
+  .acc-header.open { background: var(--ink); color: white; }
+  .acc-arrow {
+    font-size: 0.8rem;
+    transition: transform 0.3s;
+    opacity: 0.6;
+  }
+  .acc-header.open .acc-arrow { transform: rotate(180deg); opacity: 1; }
+  .acc-body {
+    display: none;
+    padding: 1.25rem;
+    background: #faf9f6;
+    border-top: 1px solid var(--border);
+    font-size: 0.93rem;
+  }
+  .acc-body.open { display: block; }
+  .acc-body p { margin-bottom: 0.75rem; }
+  .acc-body p:last-child { margin: 0; }
+  .acc-body .example-box {
+    background: var(--highlight);
+    border: 1px dashed var(--gold);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin-top: 0.75rem;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: #555;
+  }
+  .acc-body .example-box::before {
+    content: '💡 Esimerkki: ';
+    font-style: normal;
+    font-weight: 600;
+    color: var(--gold);
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* ── SCHEMA DIAGRAM ── */
+  .schema-diagram {
+    background: var(--ink);
+    border-radius: 10px;
+    padding: 2rem;
+    margin: 2rem 0;
+    text-align: center;
+  }
+  .schema-diagram .diagram-title {
+    font-family: 'Fira Mono', monospace;
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .schema-row { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+  .schema-box {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 0.6rem 1rem;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .schema-box.gold { background: rgba(201,151,61,0.25); border-color: var(--gold); color: var(--gold-light); }
+  .schema-box.teal { background: rgba(26,107,114,0.35); border-color: var(--teal-light); color: #7dd4da; }
+  .schema-box.rose { background: rgba(181,71,78,0.25); border-color: var(--rose-light); color: #e89fa3; }
+  .schema-arrow { color: rgba(255,255,255,0.3); font-size: 1.2rem; line-height: 1; text-align: center; margin: 0.25rem 0; }
+
+  /* ── TIMELINE ── */
+  .timeline { margin: 2rem 0; }
+  .tl-item { display: flex; gap: 1.25rem; margin-bottom: 1.5rem; }
+  .tl-left { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .tl-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--teal);
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+  .tl-line { flex: 1; width: 2px; background: var(--border); margin: 4px 0; min-height: 30px; }
+  .tl-year {
+    font-family: 'Fira Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--teal);
+    font-weight: 500;
+    white-space: nowrap;
+    min-width: 4em;
+    text-align: right;
+    margin-top: 2px;
+  }
+  .tl-content h5 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.2rem; }
+  .tl-content p { font-size: 0.85rem; color: var(--muted); margin: 0; }
+
+  /* ── TASKS ── */
+  .task-card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+  }
+  .task-card:hover { border-color: var(--teal); }
+  .task-badge {
+    font-family: 'Fira Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 500;
+    padding: 0.25rem 0.6rem;
+    border-radius: 3px;
+    display: inline-block;
+    margin-bottom: 0.75rem;
+  }
+  .task-badge.reflect { background: #e8f4f5; color: var(--teal); }
+  .task-badge.analyze { background: var(--highlight); color: #8a6600; }
+  .task-badge.discuss { background: #fdf0f0; color: var(--rose); }
+  .task-badge.write { background: #f0f0ff; color: #4040a0; }
+  .task-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.75rem;
+    color: var(--ink);
+  }
+  .task-card .task-body { font-size: 0.93rem; color: #333; }
+  .task-card .task-body p { margin-bottom: 0.6rem; }
+  .task-card .task-body ul { padding-left: 1.25rem; margin-bottom: 0.6rem; }
+  .task-card .task-body li { margin-bottom: 0.3rem; }
+
+  .answer-area {
+    margin-top: 1rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+  .answer-area label {
+    display: block;
+    font-size: 0.78rem;
+    font-family: 'Fira Mono', monospace;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .answer-area textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    background: var(--paper);
+    resize: vertical;
+    min-height: 90px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .answer-area textarea:focus { border-color: var(--teal); }
+
+  /* ── QUIZ ── */
+  .quiz-section { margin: 2rem 0; }
+  .quiz-q {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .quiz-q .q-text {
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+  }
+  .quiz-q .q-num {
+    font-family: 'Fira Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--gold);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+  .options { display: flex; flex-direction: column; gap: 0.4rem; }
+  .option-btn {
+    text-align: left;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--paper);
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-family: 'Source Sans 3', sans-serif;
+    color: var(--ink);
+    transition: all 0.15s;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--teal); background: #e8f4f5; }
+  .option-btn.correct { background: #d4edda; border-color: #28a745; color: #155724; }
+  .option-btn.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+  .option-btn:disabled { cursor: default; }
+  .feedback {
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #d4edda; color: #155724; }
+  .feedback.no { background: #f8d7da; color: #721c24; }
+  .score-display {
+    text-align: center;
+    padding: 1.5rem;
+    background: var(--ink);
+    border-radius: 10px;
+    color: white;
+    margin-top: 1.5rem;
+    display: none;
+  }
+  .score-display.show { display: block; }
+  .score-display .score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+  .score-display p { color: rgba(255,255,255,0.7); font-size: 0.9rem; margin-top: 0.5rem; }
+
+  /* ── GLOSSARY ── */
+  .glossary-item {
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 0;
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 1rem;
+    align-items: baseline;
+  }
+  .glossary-item:last-child { border-bottom: none; }
+  .glossary-term {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--teal);
+  }
+  .glossary-def { font-size: 0.9rem; color: #333; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.6rem 1.4rem;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .btn-teal { background: var(--teal); color: white; }
+  .btn-teal:hover { background: var(--teal-light); }
+  .btn-gold { background: var(--gold); color: white; }
+  .btn-gold:hover { background: var(--gold-light); color: var(--ink); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+
+  .btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem; }
+
+  /* ── SUMMARY BOX ── */
+  .summary-box {
+    background: var(--ink);
+    color: white;
+    border-radius: 10px;
+    padding: 1.75rem;
+    margin: 2rem 0;
+  }
+  .summary-box h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--gold-light);
+    margin-bottom: 1rem;
+  }
+  .summary-box ul { padding-left: 1.25rem; }
+  .summary-box li {
+    color: rgba(245,240,232,0.85);
+    font-size: 0.92rem;
+    margin-bottom: 0.5rem;
+  }
+
+  /* ── COMPARISON TABLE ── */
+  table.compare {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.9rem;
+  }
+  table.compare th {
+    background: var(--ink);
+    color: white;
+    padding: 0.7rem 1rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+  table.compare th:first-child { width: 30%; }
+  table.compare td { padding: 0.65rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.compare tr:nth-child(even) td { background: var(--cream); }
+  table.compare td:first-child { font-weight: 600; color: var(--teal); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .theorist { flex-direction: column; }
+    .glossary-item { grid-template-columns: 1fr; gap: 0.25rem; }
+    .card-grid { grid-template-columns: 1fr; }
+    h2.panel-title { font-size: 1.5rem; }
+  }
+
+  /* ── ANIMATIONS ── */
+  .panel.active .animate {
+    animation: fadeUp 0.4s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .panel.active .animate:nth-child(2) { animation-delay: 0.08s; }
+  .panel.active .animate:nth-child(3) { animation-delay: 0.16s; }
+  .panel.active .animate:nth-child(4) { animation-delay: 0.24s; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  .inline-tag {
+    font-family: 'Fira Mono', monospace;
+    font-size: 0.78rem;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0.1rem 0.35rem;
+    color: var(--teal);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="kurssi-tag">Psykologia · Lukio · Persoonallisuuspsykologia</span>
+  <h1>Kognitiivis-konstruktiivinen<br>persoonallisuusteoria</h1>
+  <p class="subtitle">Opiskeluaineisto · Guidano &amp; Liotti ja konstruktiivinen lähestymistapa</p>
+  <div class="meta-row">
+    <div class="meta-item">Osiot: <span>5</span></div>
+    <div class="meta-item">Tehtäviä: <span>8</span></div>
+    <div class="meta-item">Arvioitu aika: <span>~60–75 min</span></div>
+  </div>
+</header>
+
+<div class="progress-bar-wrap">
+  <span class="progress-label">Edistyminen</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="progress-pct" id="progressPct">0 %</span>
+</div>
+
+<nav class="tab-nav" id="tabNav">
+  <button class="tab-btn active" data-tab="0">
+    <span class="tab-num" id="tn0">1</span> Johdanto
+  </button>
+  <button class="tab-btn" data-tab="1">
+    <span class="tab-num" id="tn1">2</span> Teoreetikot
+  </button>
+  <button class="tab-btn" data-tab="2">
+    <span class="tab-num" id="tn2">3</span> Käsitteet
+  </button>
+  <button class="tab-btn" data-tab="3">
+    <span class="tab-num" id="tn3">4</span> Tehtävät
+  </button>
+  <button class="tab-btn" data-tab="4">
+    <span class="tab-num" id="tn4">5</span> Kertaus &amp; Tietovisa
+  </button>
+</nav>
+
+<!-- ══════════════════════════════════════════════ PANEL 0 -->
+<div class="panel active" id="panel0">
+  <div class="animate">
+    <div class="section-label">Osio 1 / 5</div>
+    <h2 class="panel-title">Mikä on kognitiivis-konstruktiivinen persoonallisuusteoria?</h2>
+  </div>
+  <div class="animate prose">
+    <p>Olet kenties tottunut ajattelemaan persoonallisuutta pysyvänä "pakettina" — joukkona ominaisuuksia, jotka ihmiselle syntyessä annetaan tai jotka muovautuvat lapsuudessa valmiiksi. Kognitiivis-konstruktiivinen lähestymistapa haastaa tämän näkemyksen.</p>
+    <p>Sen mukaan <strong>persoonallisuus on jatkuva rakennusprojekti</strong>: ihminen ei vain sopeudu maailmaan, vaan aktiivisesti rakentaa omaa todellisuuttaan, merkityksiään ja minäkuvaansa läpi koko elämän.</p>
+  </div>
+
+  <div class="animate callout teal">
+    <div class="callout-label">Ydinkäsite</div>
+    <p>Teorian ydin: ihminen on <strong>merkitysten luoja</strong> (meaning-maker), ei passiivinen ärsykkeiden vastaanottaja. Kokemuksemme eivät "tapahdu meille" — me <em>tulkitsemme</em> ne osaksi omaa tarinamme.</p>
+  </div>
+
+  <h3 class="sub-title animate">Mistä teoria on peräisin?</h3>
+  <div class="timeline animate">
+    <div class="tl-item">
+      <div class="tl-year">1950-l.</div>
+      <div class="tl-left"><div class="tl-dot"></div><div class="tl-line"></div></div>
+      <div class="tl-content">
+        <h5>George Kellyn henkilökohtaiset konstruktit</h5>
+        <p>Kelly esitteli ajatuksen, että jokainen ihminen toimii kuin "arkipsykologi" – rakentaa omia konstrukteja maailman ymmärtämiseksi.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1960–70-l.</div>
+      <div class="tl-left"><div class="tl-dot"></div><div class="tl-line"></div></div>
+      <div class="tl-content">
+        <h5>Kognitiivisen terapian nousu</h5>
+        <p>Aaron Beck ja Albert Ellis kehittivät kognitiivista terapiaa, joka korosti ajatusten ja uskomusten roolia tunnereaktioissa.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1980-l.</div>
+      <div class="tl-left"><div class="tl-dot"></div><div class="tl-line"></div></div>
+      <div class="tl-content">
+        <h5>Guidano &amp; Liotti – konstruktivismi psykoterapiaan</h5>
+        <p>Vittorio Guidano ja Giovanni Liotti yhdistivät kiintymyssuhdeteorian, kognitiivisen psykologian ja systeemiajattelun uudeksi konstruktiiviseksi malliksi.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">1990-l.→</div>
+      <div class="tl-left"><div class="tl-dot"></div></div>
+      <div class="tl-content">
+        <h5>Narratiivinen ja postrationalistinen psykologia</h5>
+        <p>Guidanon "postrationalistinen" lähestymistapa painottaa minäorganisaatiota ja kokemusten emotionaalista merkitystä.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub-title animate">Kolme päälähdettä</h3>
+  <div class="card-grid animate">
+    <div class="card teal">
+      <h4>Konstruktivismi</h4>
+      <p>Tieto ei heijasta todellisuutta sellaisenaan — se rakennetaan aktiivisesti. Piaget: lapsi rakentaa ymmärrystä kokemuksen kautta.</p>
+    </div>
+    <div class="card gold">
+      <h4>Kognitiivinen psykologia</h4>
+      <p>Mieli prosessoi tietoa skeemojen ja rakenteiden kautta. Uskomukset ja ajattelumallit ohjaavat käyttäytymistä.</p>
+    </div>
+    <div class="card rose">
+      <h4>Kiintymyssuhdeteoria</h4>
+      <p>Bowlby: varhaiset suhteet luovat sisäisiä työskentelymalleja, jotka muovaavat myöhempää kokemusmaailmaa.</p>
+    </div>
+  </div>
+
+  <div class="animate callout">
+    <div class="callout-label">Huomio verrattuna muihin teorioihin</div>
+    <p>Toisin kuin piirrepohjaiset teoriat (esim. Viisi suuren piirteen malli), kognitiivis-konstruktiivinen teoria ei luokittele ihmistä pysyviin ominaisuuksiin. Se tutkii sen sijaan <em>prosesseja</em>: miten ihminen rakentaa ja ylläpitää minäkuvaansa.</p>
+  </div>
+
+  <div class="btn-row animate">
+    <button class="btn btn-teal" onclick="goToTab(1)">Seuraava osio →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PANEL 1 -->
+<div class="panel" id="panel1">
+  <div class="section-label">Osio 2 / 5</div>
+  <h2 class="panel-title">Teoreetikot: Guidano, Liotti ja Kelly</h2>
+
+  <div class="theorist">
+    <div class="theorist-avatar teal">G</div>
+    <div class="theorist-info">
+      <h4>Vittorio Guidano</h4>
+      <div class="years">1944–1999 · Italialainen psykiatri ja psykoterapeutti</div>
+      <p>Guidano kehitti <em>postrationalistisen kognitiivisen terapian</em>, joka korostaa minäorganisaation (self-organization) käsitettä. Hän näki ihmisen identiteetin jatkuvana narratiivisena prosessina — emme ole "olemuksia" vaan jatkuvasti tarinoita kirjoittavia toimijoita. Pääteokset: <em>Complexity of the Self</em> (1987) ja <em>The Self in Process</em> (1991).</p>
+    </div>
+  </div>
+
+  <div class="theorist">
+    <div class="theorist-avatar rose">L</div>
+    <div class="theorist-info">
+      <h4>Giovanni Liotti</h4>
+      <div class="years">1942–2020 · Italialainen psykiatri ja kognitiivinen terapeutti</div>
+      <p>Liotti yhdisti Bowlbyn kiintymyssuhdeteorian kognitiiviseen konstruktivismiin. Hän kehitti teorian sisäisistä työskentelymalleista (internal working models) ja erityisesti <em>epäorganisoituneesta kiintymyksestä</em> psykopatologian selittäjänä. Pääteokset: <em>Strutture cognitive ed emozioni</em> (1987), myöhemmin laajennettu englanniksi.</p>
+    </div>
+  </div>
+
+  <div class="theorist">
+    <div class="theorist-avatar gold">K</div>
+    <div class="theorist-info">
+      <h4>George Kelly</h4>
+      <div class="years">1905–1967 · Amerikkalainen psykologi</div>
+      <p>Kellyn <em>persoonallisten konstruktien teoria</em> (Personal Construct Theory, 1955) on konstruktiivisen lähestymistavan esikuva. Kelly esitti, että jokainen ihminen rakentaa maailmaa henkilökohtaisten konstruktipariensa (esim. "luotettava – epäluotettava") avulla. Ihminen on kuin "naiivin tutkijan" roolissa — jatkuvasti testaten hypoteesejaan.</p>
+    </div>
+  </div>
+
+  <h3 class="sub-title">Teorioiden yhtymäkohdat ja erot</h3>
+  <table class="compare">
+    <thead>
+      <tr><th>Näkökulma</th><th>Kelly</th><th>Guidano</th><th>Liotti</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Persoonallisuuden ydin</td><td>Konstruktijärjestelmä</td><td>Minäorganisaatio</td><td>Sisäiset työskentelymallit</td></tr>
+      <tr><td>Kehityksen painopiste</td><td>Konstruktien muutos</td><td>Narratiivinen identiteetti</td><td>Kiintymyssuhteet</td></tr>
+      <tr><td>Muutoksen mekanismi</td><td>Konstruktien uudelleenrakentaminen</td><td>Emotionaalinen merkityksenanto</td><td>Kiintymys ja dissosiaatio</td></tr>
+      <tr><td>Tunteiden rooli</td><td>Vähäisempi painotus</td><td>Keskeinen – tunne ohjaa merkitystä</td><td>Keskeinen – erityisesti pelko</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout rose">
+    <div class="callout-label">Yhteinen nimittäjä</div>
+    <p>Kaikki kolme hylkäävät "mekaanisen" kuvan ihmisestä. Ympäristö ei muokkaa ihmistä kuin savea — ihminen <em>tulkitsee</em> ympäristöään aktiivisesti oman kokemushistoriansa pohjalta.</p>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goToTab(0)">← Takaisin</button>
+    <button class="btn btn-teal" onclick="goToTab(2)">Seuraava osio →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PANEL 2 -->
+<div class="panel" id="panel2">
+  <div class="section-label">Osio 3 / 5</div>
+  <h2 class="panel-title">Keskeiset käsitteet</h2>
+
+  <p class="prose">Avaa jokainen käsite lukemalla selitys ja esimerkki. Voit palata niihin tarvittaessa.</p>
+
+  <div class="accordion">
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)">
+        1. Konstrukti (construct) <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        <p>Konstrukti on henkilökohtainen kaksinapainen tulkintakehys, jolla ihminen jäsentää kokemuksiaan. Kelly käytti nimitystä <em>personal construct</em>. Konstruktit toimivat pareina: esim. <span class="inline-tag">ystävällinen ↔ kylmä</span>, <span class="inline-tag">vahva ↔ heikko</span>, <span class="inline-tag">turvallinen ↔ uhkaava</span>.</p>
+        <p>Konstruktit eivät ole tietoisia "etikettejä" — ne ovat syvällä vaikuttavia tulkintakehyksiä, jotka ohjaavat havaitsemista, muistamista ja käyttäytymistä. Ihminen käyttää konstruktejaan ennusteiden tekemiseen: "Tuo henkilö vaikuttaa ystävälliseltä → voin lähestyä."</p>
+        <div class="example-box">Miia on kasvanut kodissa, jossa tunteiden näyttäminen koettiin heikkoudeksi. Hänelle on kehittynyt konstrukti "vahva ↔ heikko", jossa "vahvuuteen" liittyy tunteettomuus. Siksi hän tulkitsee itkemisen häpeällisenä — vaikka ympäristö ei niin ajattelisikaan.</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)">
+        2. Skeema (schema) <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        <p>Skeema on laaja-alaisempi kognitiivinen rakenne kuin yksittäinen konstrukti. Se on ikään kuin "mentaalinen kartta" itsestä, muista ihmisistä ja maailmasta. Beckin kognitiivisessa teoriassa skeemoiksi kutsutaan keskeisiä perususkomuksia, jotka kehittyvät varhaisissa kokemuksissa.</p>
+        <p>Skeemoja on monenlaisia: minäskeemoja ("Olen rakastettava / rakastamaton"), muita koskeva skeemoja ("Ihmiset ovat luotettavia / epäluotettavia") ja maailmaa koskeva skeemoja ("Maailma on turvallinen / vaarallinen"). Ne aktivoituvat tilanteissa, jotka muistuttavat alkuperäisiä kokemuksia.</p>
+        <div class="example-box">Juhalla on skeema "Minua ei oteta vakavasti." Palaverissa pomo keskeyttää hänet — Juha tulkitsee tämän automaattisesti vahvistukseksi skeemalleen, vaikka pomo olisi keskeyttänyt ketä tahansa kiireen vuoksi.</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)">
+        3. Minäorganisaatio – Guidanon malli <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        <p>Guidanon <em>minäorganisaation</em> (self-organization) käsite on teorian ydin. Ihmisen persoonallisuus on jatkuvasti itsensä ylläpitävä ja kehittyvä systeemi, joka pyrkii säilyttämään koherenssinsa — yhtenäisyyden tunteen siitä, "kuka minä olen".</p>
+        <p>Guidano erotti kaksi tasoa:</p>
+        <ul style="padding-left:1.2rem;margin:0.5rem 0">
+          <li><strong>Välitön kokemus (I):</strong> Jatkuva, hetki hetkeltä eletty kokemusvirta — vaistomainen, emotionaalinen, esireflektiivinen.</li>
+          <li><strong>Refelktoiva minä (Me):</strong> Se, miten henkilö tulkitsee ja selittää kokemuksiaan itselleen — narratiivinen, kielellinen, retrospektiivinen.</li>
+        </ul>
+        <p>Psyykkinen hyvinvointi edellyttää näiden kahden tason joustavaa vuoropuhelua. Häiriöt syntyvät, kun "I" ja "Me" ajautuvat ristiriitaan — esim. kun henkilö jatkuvasti kieltää sisäiset tunteensa rakentamansa minätarinan ylläpitämiseksi.</p>
+        <div class="example-box">Kaisa kokee syvää surua läheisen menetyksestä (I-taso), mutta hänen minätarinansa sanoo "olen vahva enkä hajoile" (Me-taso). Ristiriita voi ilmetä selittämättöminä somaattisina oireina tai mielialan heilahteluina.</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)">
+        4. Sisäinen työskentelymalli – Liotti &amp; Bowlby <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        <p>Bowlbyn kiintymyssuhdeteorian keskeinen käsite: <em>internal working model</em> (IWM) on varhaisten hoivakokemusten pohjalta rakentuva mielikuvamalli itsestä, kiintymyshahmoista ja heidän välisistä suhteista.</p>
+        <p>Liotti laajensi tätä mallia: hän osoitti, miten erilaiset kiintymysstrategiat (turvallinen, välttelevä, ristiriitainen, epäorganisoitunut) jättävät jälkensä kognitiiviseen rakennelmaan, joka aktivoituu erityisesti stressitilanteissa.</p>
+        <p>Epäorganisoitunut kiintymys (traumaperäinen) on erityinen riskitekijä: hoivaaja on yhtä aikaa turvallisuuden lähde ja pelon aiheuttaja → sisäinen malli jää ristiriitaiseksi ja dissosioituneeksi.</p>
+        <div class="example-box">Lauri kasvoi kodissa, jossa vanhempi oli arvaamaton — välillä rakastava, välillä pelottava. Hänelle kehittyi epäorganisoitunut kiintymysmalli: läheisyys tuntuu samanaikaisesti kaivattavalta ja uhkaavalta. Aikuisena hän hakee ja torjuu intiimiyttä vuorotellen.</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)">
+        5. Narratiivinen identiteetti <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        <p>Konstruktiivinen lähestymistapa näkee identiteetin ennen kaikkea <em>tarinana</em>. Minuus on kokemusten kokonaisuus, jonka ihminen jäsentää kertomuksen muotoon: "Olen sellainen henkilö, jolle on tapahtunut tällaisia asioita, ja siksi olen tällainen."</p>
+        <p>Narratiivinen identiteetti ei ole kertaluonteinen — sitä kirjoitetaan jatkuvasti uudelleen. Elämän käännekohdat (kriisit, rakkaus, menetykset, onnistumiset) pakottavat uudelleenkirjoittamiseen. Häiriöt voivat ilmetä "tarinan jumiutumisena": ihminen ei pysty integroimaan uusia kokemuksia vanhaan tarinaansa.</p>
+        <div class="example-box">Anna on kertonut itsestään tarinan: "Olen se, joka ei onnistu." Vaikka hän saa ylennetyksi, hän etsii selityksiä ("se oli tuuria") eikä pysty päivittämään tarinaansa — koska muutos uhkaisi tutun identiteetin koherenssia.</div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)">
+        6. Emotionaalinen merkityksenanto <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        <p>Kognitiivis-konstruktiivinen teoria ei pidä tunteita pelkkinä "ärsykkeistä" syntyvänä biologisena reaktioina. Sen sijaan tunteet ovat <em>merkityksellisiä viestejä</em>: ne kertovat, miten jokin tilanne suhteutuu omiin konstrukteihin, skeemoihin ja minäorganisaatioon.</p>
+        <p>Guidano korosti erityisesti <em>emotionaalista koherenssia</em>: tunteet pitävät yllä minäorganisaation yhtenäisyyttä. Esimerkiksi häpeä voi toimia "merkkinä" siitä, että minäkuva on uhattuna — ei välttämättä siitä, että olisi todella tehty jotain tuomittavaa.</p>
+        <div class="example-box">Pekka tuntee voimakasta ahdistusta aina kun häntä kehutaan julkisesti. Ahdistus ei johdu itse tilanteesta, vaan siitä, että kehu uhkaa hänen minäkuvaansa "tavallisena, matalana pysyvänä tyyppinä". Minäorganisaatio vastustaa muutosta — myös positiivista.</div>
+      </div>
+    </div>
+
+  </div><!-- /accordion -->
+
+  <h3 class="sub-title">Miten käsitteet liittyvät toisiinsa?</h3>
+  <div class="schema-diagram">
+    <div class="diagram-title">Kognitiivis-konstruktiivinen malli — käsitekartta</div>
+    <div class="schema-row">
+      <div class="schema-box rose">Varhaiset kiintymyssuhteet</div>
+      <div class="schema-box rose">Kasvukokemukset</div>
+    </div>
+    <div class="schema-arrow">↓</div>
+    <div class="schema-row">
+      <div class="schema-box gold">Sisäiset työskentelymallit (Liotti)</div>
+      <div class="schema-box gold">Konstruktijärjestelmä (Kelly)</div>
+    </div>
+    <div class="schema-arrow">↓</div>
+    <div class="schema-row">
+      <div class="schema-box teal">Minäorganisaatio &amp; Narratiivinen identiteetti (Guidano)</div>
+    </div>
+    <div class="schema-arrow">↓</div>
+    <div class="schema-row">
+      <div class="schema-box">Emotionaalinen merkityksenanto</div>
+      <div class="schema-box">Käyttäytyminen</div>
+      <div class="schema-box">Ihmissuhteet</div>
+    </div>
+    <div class="schema-arrow">↕ palaute</div>
+    <div class="schema-row">
+      <div class="schema-box gold">Uudet kokemukset muokkaavat tai vahvistavat rakennelmia</div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goToTab(1)">← Takaisin</button>
+    <button class="btn btn-teal" onclick="goToTab(3)">Siirry tehtäviin →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PANEL 3 -->
+<div class="panel" id="panel3">
+  <div class="section-label">Osio 4 / 5 — Itsenäiset tehtävät</div>
+  <h2 class="panel-title">Tehtävät</h2>
+  <p>Tee tehtävät rauhassa järjestyksessä. Voit kirjoittaa vastauksesi alla oleviin kenttiin. Tehtävät ovat yksilötehtäviä, ellei toisin mainita.</p>
+
+  <!-- TEHTÄVÄ 1 -->
+  <div class="task-card">
+    <div class="task-badge reflect">🪞 Itsereflektio</div>
+    <h4>Tehtävä 1: Omat konstruktisi</h4>
+    <div class="task-body">
+      <p>Kellyn mukaan meillä jokaisella on henkilökohtaisia konstrukteja, joiden avulla tulkitsemme muita ihmisiä.</p>
+      <ul>
+        <li>Mieti kolmea tärkeää ihmistä elämässäsi (esim. ystävä, perheenjäsen, opettaja).</li>
+        <li>Valitse kaksi heistä ja mieti: <em>millä tavalla nämä kaksi ovat samankaltaisia ja miten he eroavat kolmannesta?</em></li>
+        <li>Saat näin esiin konstruktin. Esim. "nämä kaksi ovat avoimia — tuo kolmas on varautunut" → konstrukti: <span class="inline-tag">avoin ↔ varautunut</span></li>
+        <li>Toista kolmella eri yhdistelmällä. Tunnista yhteensä 3–4 konstruktia.</li>
+      </ul>
+      <p><em>Pohdi sitten:</em> Miten nämä konstruktit mahdollisesti vaikuttavat siihen, miten tulkitset uusia ihmisiä?</p>
+    </div>
+    <div class="answer-area">
+      <label>Vastauksesi</label>
+      <textarea placeholder="Tunnistamani konstruktit ja pohdinnat..."></textarea>
+    </div>
+  </div>
+
+  <!-- TEHTÄVÄ 2 -->
+  <div class="task-card">
+    <div class="task-badge analyze">🔍 Analyysi</div>
+    <h4>Tehtävä 2: Tapausanalyysi — Mian tarina</h4>
+    <div class="task-body">
+      <p>Lue tapausesimerkki ja vastaa kysymyksiin:</p>
+      <div style="background:var(--cream);border-radius:6px;padding:1rem;margin:0.75rem 0;font-style:italic;font-size:0.92rem;border:1px solid var(--border);">
+        <strong>Mia, 28 vuotta.</strong> Mia kasvoi perheessä, jossa vanhempi oli usein poissa ja kun oli paikalla, oli emotionaalisesti etäinen. Mia oppi olemaan vaatimatta huomiota ja pärjäämään yksin. Aikuisena hän on menestynyt urallaan mutta parisuhteissa hänellä on vaikeuksia: hän valitsee toistuvasti emotionaalisesti etäisiä kumppaneita, ja kun kumppani yrittää lähentyä, hän vetäytyy. Hän selittää itselleen: "En tarvitse ketään — se on vahvuutta."
+      </div>
+      <ul>
+        <li>Minkä kiintymysstrategian piirteitä Mialla on? Perustele.</li>
+        <li>Mitä sisäisiä työskentelymalleja voit tunnistaa? (Malli itsestä? Malli muista?)</li>
+        <li>Mikä on Mian narratiivinen identiteetti ("minätarina")? Miten se ylläpitää itseään?</li>
+        <li>Mitä Guidanon I/Me-jakoa soveltaen voisi sanoa Mian tilanteesta?</li>
+      </ul>
+    </div>
+    <div class="answer-area">
+      <label>Analyysisi</label>
+      <textarea placeholder="Vastauksesi Mian tapaukseen..." style="min-height:130px;"></textarea>
+    </div>
+  </div>
+
+  <!-- TEHTÄVÄ 3 -->
+  <div class="task-card">
+    <div class="task-badge write">✍️ Kirjoitustehtävä</div>
+    <h4>Tehtävä 3: Oma narratiivinen identiteetti</h4>
+    <div class="task-body">
+      <p>Kirjoita lyhyt (5–8 lausetta) "minätarina" — kuvaus siitä, kuka olet ja miten olet sellaiseksi tullut.</p>
+      <p>Pohdi sitten kriittisesti:</p>
+      <ul>
+        <li>Mitä jätit tarinan ulkopuolelle? Miksi?</li>
+        <li>Onko tarinassasi jokin "punainen lanka" tai toistuva teema?</li>
+        <li>Miten teoria selittäisi tapaa, jolla kerrot itsestäsi?</li>
+      </ul>
+      <p><em>Huom: Tätä ei tarvitse jakaa muiden kanssa — se on oma pohdintasi.</em></p>
+    </div>
+    <div class="answer-area">
+      <label>Minätarinasi ja pohdinnat</label>
+      <textarea placeholder="Minätarinasi..." style="min-height:150px;"></textarea>
+    </div>
+  </div>
+
+  <!-- TEHTÄVÄ 4 -->
+  <div class="task-card">
+    <div class="task-badge discuss">💬 Paritehtävä</div>
+    <h4>Tehtävä 4: Konstruktit kulttuurissa</h4>
+    <div class="task-body">
+      <p>Tee tämä tehtävä vieruskaverisi kanssa (tai yksin kirjoittaen).</p>
+      <ul>
+        <li>Miettikää kaksi eri kulttuuria tai aikakausijaksoa (esim. suomalainen vs. eteläeuropealainen kulttuuri, tai 1950-luku vs. 2020-luku).</li>
+        <li>Miten käsitys "vahvasta persoonallisuudesta" eroaa näissä konteksteissa?</li>
+        <li>Mitä tämä kertoo konstruktivistisesta näkemyksestä? Ovatko konstruktit universaaleja vai kulttuurisidonnaisia?</li>
+      </ul>
+      <p><em>Tavoite: ymmärtää, että konstruktit ovat sosiaalisesti ja kulttuurisesti rakentuneita.</em></p>
+    </div>
+    <div class="answer-area">
+      <label>Havaintonne ja johtopäätöksenne</label>
+      <textarea placeholder="Kulttuurivertailun havaintoja..."></textarea>
+    </div>
+  </div>
+
+  <!-- TEHTÄVÄ 5 -->
+  <div class="task-card">
+    <div class="task-badge analyze">🔍 Soveltava tehtävä</div>
+    <h4>Tehtävä 5: Teoria käytännössä — psykoterapian näkökulma</h4>
+    <div class="task-body">
+      <p>Kognitiivis-konstruktiivinen teoria on vaikuttanut psykoterapeuttisiin menetelmiin. Pohdi:</p>
+      <ul>
+        <li>Jos ihmisen ongelmat johtuvat "jäykistyneistä konstrukteista" tai "epäkoherentista minäorganisaatiosta", minkälaiset terapeuttiset tavoitteet olisivat teorian mukaisia?</li>
+        <li>Miten terapia eroaisi behavioristisesta lähestymistavasta (joka pyrkii muuttamaan käyttäytymistä suoraan)?</li>
+        <li>Listaa vähintään kaksi konkreettista terapeuttista lähestymistapaa tai tekniikkaa, jotka sopisivat teoriaan. (Voit käyttää tietojasi tai keksiä perusteltuja esimerkkejä.)</li>
+      </ul>
+    </div>
+    <div class="answer-area">
+      <label>Vastauksesi</label>
+      <textarea placeholder="Terapeuttinen soveltaminen..."></textarea>
+    </div>
+  </div>
+
+  <!-- TEHTÄVÄ 6 -->
+  <div class="task-card">
+    <div class="task-badge reflect">🪞 Kriittinen pohdinta</div>
+    <h4>Tehtävä 6: Teorian vahvuudet ja rajoitukset</h4>
+    <div class="task-body">
+      <p>Kaikilla teorioilla on vahvuutensa ja heikkoutensa. Täytä alla oleva taulukko (voit kirjoittaa vapaamuotoisesti):</p>
+      <ul>
+        <li><strong>Vahvuudet:</strong> Mitä kognitiivis-konstruktiivinen teoria selittää erityisen hyvin verrattuna muihin persoonallisuusteorioihin?</li>
+        <li><strong>Rajoitukset:</strong> Mitä se jättää selittämättä tai missä se on epäselvä?</li>
+        <li><strong>Vertailu:</strong> Verrattuna biologisiin persoonallisuusteorioihin (esim. temperamenttipohjaiset teoriat) — miten teoria suhtautuu perimän rooliin?</li>
+      </ul>
+    </div>
+    <div class="answer-area">
+      <label>Pohdintasi</label>
+      <textarea placeholder="Vahvuudet: ...\n\nRajoitukset: ...\n\nVertailu biologisiin teorioihin: ..." style="min-height:130px;"></textarea>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goToTab(2)">← Takaisin</button>
+    <button class="btn btn-teal" onclick="goToTab(4)">Kertaus ja tietovisa →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PANEL 4 -->
+<div class="panel" id="panel4">
+  <div class="section-label">Osio 5 / 5</div>
+  <h2 class="panel-title">Kertaus ja tietovisa</h2>
+
+  <div class="summary-box">
+    <h4>📌 Yhteenveto — tärkeimmät asiat</h4>
+    <ul>
+      <li>Kognitiivis-konstruktiivinen teoria näkee persoonallisuuden <strong>aktiivisena rakennusprojektina</strong>, ei pysyvänä rakenteena.</li>
+      <li><strong>Konstruktit</strong> (Kelly) ovat kaksinapaisia tulkintakehyksiä, joita käytämme maailman jäsentämiseen.</li>
+      <li><strong>Skeema</strong> on laaja-alaisempi perususkomus itsestä, muista tai maailmasta, joka muodostuu varhaisissa kokemuksissa.</li>
+      <li>Guidanon <strong>minäorganisaatio</strong> koostuu välittömästä kokemuksesta (I) ja reflektoivasta minästä (Me) — psyykkinen terveys edellyttää niiden vuoropuhelua.</li>
+      <li>Liottin <strong>sisäiset työskentelymallit</strong> kertovat, miten kiintymyssuhteet muokkaavat kognitiivisia rakenteita.</li>
+      <li><strong>Narratiivinen identiteetti</strong> on jatkuva tarina, jonka ihminen kirjoittaa itsestään — ja jota hän suojelee koherenssin säilyttämiseksi.</li>
+      <li>Tunteet ovat <strong>merkityksellisiä viestejä</strong>, eivät pelkkiä reaktioita — ne ylläpitävät ja suojelevat minäorganisaatiota.</li>
+    </ul>
+  </div>
+
+  <h3 class="sub-title">Käsiteluettelo (sanasto)</h3>
+  <div style="background:white;border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin-bottom:2rem;">
+    <div class="glossary-item">
+      <div class="glossary-term">Konstrukti</div>
+      <div class="glossary-def">Henkilökohtainen kaksinapainen tulkintakehys (esim. luotettava ↔ epäluotettava), jolla ihminen jäsentää kokemuksiaan (Kelly).</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">Skeema</div>
+      <div class="glossary-def">Laaja-alainen perususkomus itsestä, muista tai maailmasta, joka kehittyy varhaisissa kokemuksissa ja ohjaa myöhempää tulkintaa.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">Minäorganisaatio</div>
+      <div class="glossary-def">Guidanon käsite: ihmisen persoonallisuus on itsensä ylläpitävä kokonaisuus, joka pyrkii säilyttämään koherenssinsa (I- ja Me-tasot).</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">Narratiivinen identiteetti</div>
+      <div class="glossary-def">Minuus ymmärrettynä jatkuvana tarinana, jota ihminen kirjoittaa elämänsä kokemuksista.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">IWM (sisäinen työskentelymalli)</div>
+      <div class="glossary-def">Bowlbyn ja Liottin käsite: kiintymyssuhteista rakentuva mielikuvamalli itsestä ja muista, joka ohjaa odotuksia ja toimintaa.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">Konstruktivismi</div>
+      <div class="glossary-def">Tieto- ja persoonallisuusteoreettinen suuntaus, jonka mukaan ihmiset aktiivisesti rakentavat todellisuutensa sen sijaan, että vain vastaanottaisivat sen.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">Postrationalismi</div>
+      <div class="glossary-def">Guidanon kehittämä lähestymistapa, joka painottaa emotionaalisen kokemuksen ensisijaisuutta rationaalisten selitysten sijaan.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">Epäorganisoitunut kiintymys</div>
+      <div class="glossary-def">Liottin tutkima kiintymystyyli, jossa hoivaaja on yhtä aikaa turvallisuuden lähde ja pelon aiheuttaja — johtaa ristiriitaiseen sisäiseen malliin.</div>
+    </div>
+  </div>
+
+  <h3 class="sub-title">🏆 Tietovisa</h3>
+  <p style="margin-bottom:1.5rem;font-size:0.93rem;color:var(--muted);">Testaa osaamistasi. Valitse paras vastaus jokaiseen kysymykseen.</p>
+
+  <div class="quiz-section" id="quiz">
+
+    <div class="quiz-q" id="q0">
+      <span class="q-num">Kysymys 1 / 8</span>
+      <div class="q-text">Mitä tarkoittaa Kellyn "konstrukti"?</div>
+      <div class="options">
+        <button class="option-btn" onclick="answer(this,0,false)">Biologinen persoonallisuuspiirre</button>
+        <button class="option-btn" onclick="answer(this,0,true)">Henkilökohtainen kaksinapainen tulkintakehys</button>
+        <button class="option-btn" onclick="answer(this,0,false)">Tiedostamaton puolustusmekanismi</button>
+        <button class="option-btn" onclick="answer(this,0,false)">Lapsuuden traumamuisto</button>
+      </div>
+      <div class="feedback" id="fb0"></div>
+    </div>
+
+    <div class="quiz-q" id="q1">
+      <span class="q-num">Kysymys 2 / 8</span>
+      <div class="q-text">Mikä on Guidanon I/Me-jaon merkitys?</div>
+      <div class="options">
+        <button class="option-btn" onclick="answer(this,1,false)">I = tietoinen mieli, Me = tiedostamaton</button>
+        <button class="option-btn" onclick="answer(this,1,false)">I = sosiaalinen rooli, Me = yksityinen minä</button>
+        <button class="option-btn" onclick="answer(this,1,true)">I = välitön kokemusvirta, Me = reflektoiva tulkinta itsestä</button>
+        <button class="option-btn" onclick="answer(this,1,false)">I = lapsuuden minä, Me = aikuisen minä</button>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+
+    <div class="quiz-q" id="q2">
+      <span class="q-num">Kysymys 3 / 8</span>
+      <div class="q-text">Mikä teoria on tärkein Liottin kognitiivis-konstruktiivisen mallin lähde?</div>
+      <div class="options">
+        <button class="option-btn" onclick="answer(this,2,false)">Psykoanalyyttinen teoria (Freud)</button>
+        <button class="option-btn" onclick="answer(this,2,false)">Behaviorismi (Skinner)</button>
+        <button class="option-btn" onclick="answer(this,2,true)">Kiintymyssuhdeteoria (Bowlby)</button>
+        <button class="option-btn" onclick="answer(this,2,false)">Humanistinen teoria (Maslow)</button>
+      </div>
+      <div class="feedback" id="fb2"></div>
+    </div>
+
+    <div class="quiz-q" id="q3">
+      <span class="q-num">Kysymys 4 / 8</span>
+      <div class="q-text">Miksi ihminen kognitiivis-konstruktiivisen teorian mukaan usein vastustaa positiivista muutosta?</div>
+      <div class="options">
+        <button class="option-btn" onclick="answer(this,3,false)">Koska aivot ovat biologisesti ohjelmoituneita pysymään muuttumattomina</button>
+        <button class="option-btn" onclick="answer(this,3,true)">Koska muutos uhkaa minäorganisaation koherenssia — tuttu minätarina halutaan säilyttää</button>
+        <button class="option-btn" onclick="answer(this,3,false)">Koska tiedostamaton Ego suojaa Superegoa</button>
+        <button class="option-btn" onclick="answer(this,3,false)">Koska positiiviset kokemukset konditionoituvat negatiivisiksi</button>
+      </div>
+      <div class="feedback" id="fb3"></div>
+    </div>
+
+    <div class="quiz-q" id="q4">
+      <span class="q-num">Kysymys 5 / 8</span>
+      <div class="q-text">Mitä "narratiivinen identiteetti" tarkoittaa?</div>
+      <div class="options">
+        <button class="option-btn" onclick="answer(this,4,false)">Identiteetti, joka muodostuu kirjallisuuden lukemisesta</button>
+        <button class="option-btn" onclick="answer(this,4,false)">Pysyvä ominaisuuksien kokoelma, joka muodostuu lapsuudessa</button>
+        <button class="option-btn" onclick="answer(this,4,true)">Jatkuva tarina, jonka ihminen rakentaa itsestään ja kokemuksistaan</button>
+        <button class="option-btn" onclick="answer(this,4,false)">Sosiaalinen rooli, jonka ympäristö tarjoaa yksilölle</button>
+      </div>
+      <div class="feedback" id="fb4"></div>
+    </div>
+
+    <div class="quiz-q" id="q5">
+      <span class="q-num">Kysymys 6 / 8</span>
+      <div class="q-text">Mikä on skeeman ja konstruktin ero?</div>
+      <div class="options">
+        <button class="option-btn" onclick="answer(this,5,false)">Ne ovat synonyymejä — tarkoittavat samaa asiaa</button>
+        <button class="option-btn" onclick="answer(this,5,true)">Konstrukti on kapea kaksinapainen kehys; skeema on laaja-alaisempi perususkomus</button>
+        <button class="option-btn" onclick="answer(this,5,false)">Skeema on tietoinen, konstrukti tiedostamaton</button>
+        <button class="option-btn" onclick="answer(this,5,false)">Konstrukti on kulttuurinen, skeema on yksilöllinen</button>
+      </div>
+      <div class="feedback" id="fb5"></div>
+    </div>
+
+    <div class="quiz-q" id="q6">
+      <span class="q-num">Kysymys 7 / 8</span>
+      <div class="q-text">Epäorganisoitunut kiintymys (Liotti) syntyy tilanteessa, jossa:</div>
+      <div class="options">
+        <button class="option-btn" onclick="answer(this,6,false)">Hoivaaja on jatkuvasti poissaoleva</button>
+        <button class="option-btn" onclick="answer(this,6,false)">Lapsi ei saa riittävästi ravintoa</button>
+        <button class="option-btn" onclick="answer(this,6,true)">Hoivaaja on yhtä aikaa turvallisuuden lähde ja pelon aiheuttaja</button>
+        <button class="option-btn" onclick="answer(this,6,false)">Lapsi ei kykene muodostamaan kiintymyssuhdetta kenenkään kanssa</button>
+      </div>
+      <div class="feedback" id="fb6"></div>
+    </div>
+
+    <div class="quiz-q" id="q7">
+      <span class="q-num">Kysymys 8 / 8</span>
+      <div class="q-text">Mikä väite kuvaa parhaiten kognitiivis-konstruktiivista persoonallisuusnäkemystä?</div>
+      <div class="options">
+        <button class="option-btn" onclick="answer(this,7,false)">Persoonallisuus on synnynnäinen ja pysyy muuttumattomana läpi elämän</button>
+        <button class="option-btn" onclick="answer(this,7,false)">Ympäristö muokkaa persoonallisuuden passiivisesti palkkioiden ja rangaistusten kautta</button>
+        <button class="option-btn" onclick="answer(this,7,false)">Persoonallisuus on tiedostamattomien viettikonfliktien ilmentymä</button>
+        <button class="option-btn" onclick="answer(this,7,true)">Ihminen rakentaa aktiivisesti omaa persoonallisuuttaan tulkitsemalla kokemuksiaan</button>
+      </div>
+      <div class="feedback" id="fb7"></div>
+    </div>
+
+  </div><!-- /quiz -->
+
+  <div class="score-display" id="scoreDisplay">
+    <div class="score-num" id="scoreNum">—</div>
+    <p id="scoreTxt"></p>
+  </div>
+
+  <hr class="divider">
+
+  <h3 class="sub-title">Lisälukemista ja lähteet</h3>
+  <div class="prose" style="font-size:0.9rem;">
+    <p><strong>Alkuperäislähteet:</strong></p>
+    <ul style="padding-left:1.25rem;margin-bottom:1rem;">
+      <li>Guidano, V. F. (1987). <em>Complexity of the Self.</em> Guilford Press.</li>
+      <li>Guidano, V. F. (1991). <em>The Self in Process.</em> Guilford Press.</li>
+      <li>Liotti, G. &amp; Monticelli, F. (toim.) (2014). <em>I sistemi motivazionali nel dialogo clinico.</em> Raffaello Cortina.</li>
+      <li>Kelly, G. (1955). <em>The Psychology of Personal Constructs.</em> Norton.</li>
+    </ul>
+    <p><strong>Suomenkielistä kirjallisuutta:</strong></p>
+    <ul style="padding-left:1.25rem;margin-bottom:1rem;">
+      <li>Nurmi, J.-E. ym. (2014). <em>Ihmisen psykologinen kehitys.</em> PS-kustannus. (luku kiintymyksestä)</li>
+      <li>Hautamäki, A. (2011). <em>Lapsen kiintymyssuhteet ja niiden vaarantuminen.</em> Teoksessa: Sinkkonen &amp; Kalland (toim.) <em>Varhaislapsuuden tunnesiteet.</em> WSOY.</li>
+    </ul>
+    <p><strong>Verkkolähteitä:</strong> APA Dictionary of Psychology (online), Simply Psychology (verkkosivusto)</p>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goToTab(3)">← Tehtäviin</button>
+    <button class="btn btn-gold" onclick="goToTab(0)">↺ Aloita alusta</button>
+  </div>
+</div>
+
+<script>
+  // ── TABS ──
+  const tabs = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  const visited = new Set([0]);
+
+  function goToTab(idx) {
+    tabs.forEach((t,i) => t.classList.toggle('active', i===idx));
+    panels.forEach((p,i) => p.classList.toggle('active', i===idx));
+    visited.add(idx);
+    updateProgress();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  tabs.forEach((btn, i) => {
+    btn.addEventListener('click', () => goToTab(i));
+  });
+
+  // ── PROGRESS ──
+  function updateProgress() {
+    const pct = Math.round((visited.size / 5) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = pct + ' %';
+  }
+
+  // ── ACCORDION ──
+  function toggleAcc(btn) {
+    const body = btn.nextElementSibling;
+    const isOpen = btn.classList.contains('open');
+    // close all
+    document.querySelectorAll('.acc-header').forEach(h => {
+      h.classList.remove('open');
+      h.nextElementSibling.classList.remove('open');
+    });
+    if (!isOpen) {
+      btn.classList.add('open');
+      body.classList.add('open');
+    }
+  }
+
+  // ── QUIZ ──
+  const answers = new Array(8).fill(null);
+  const feedbacks = [
+    "Oikein! Konstrukti on Kellyn teorian ydinidea: kaksinapainen kehys, jota käytämme kokemuksien jäsentämiseen.",
+    "Oikein! I-taso on välitön, esireflektiivinen kokemus. Me-taso on se, miten tulkitsemme ja kerromme itsestämme.",
+    "Oikein! Liotti yhdisti Bowlbyn kiintymyssuhdeteorian kognitiiviseen konstruktivismiin.",
+    "Oikein! Minäorganisaatio pyrkii koherenssiin — muutos, vaikkapa positiivinen, voi uhata tuttua minätarinaa.",
+    "Oikein! Narratiivinen identiteetti on jatkuvasti uudelleenrakennettava tarina — ei pysyvä ominaisuusjoukko.",
+    "Oikein! Skeema on laajempi ja perustavanlaatuisempi rakenne kuin konstrukti.",
+    "Oikein! Tämä ristiriita tekee kiintymysstrategian mahdottomaksi ja johtaa epäorganisoituneeseen malliin.",
+    "Oikein! Tämä on teorian ydinajatus: ihminen on aktiivinen merkitysten rakentaja."
+  ];
+  const wrongs = [
+    "Ei ihan. Biologiset piirteet liittyvät muihin teorioihin. Konstrukti on tulkintakehys, ei biologinen ominaisuus.",
+    "Ei ihan. I ja Me viittaavat kokemuksen tasoon — I on välitön kokemus, Me on reflektoiva tulkinta.",
+    "Ei ihan. Freud ja behaviorismi ovat eri suuntauksia. Liotti rakentui Bowlbyn kiintymyssuhdeteorian varaan.",
+    "Ei ihan. Muutoksen vastustus selittyy minäorganisaation koherenssin suojelemisella, ei biologialla tai Freudilla.",
+    "Ei ihan. Narratiivinen identiteetti ei tarkoita kirjallisuuteen liittyvää — se on oma elämäntarina.",
+    "Ei ihan. Ne eivät ole synonyymejä. Konstrukti (Kelly) = kaksinapainen kehys; skeema (Beck) = laajempi perususkomus.",
+    "Ei ihan. Epäorganisoitunut kiintymys syntyy nimenomaan ristiriidasta — hoivaaja on turva JA uhka.",
+    "Ei ihan. Muista teorian ydinidea: ihminen ei ole passiivinen ympäristönsä tuote vaan aktiivinen rakentaja."
+  ];
+
+  let quizDone = false;
+
+  function answer(btn, qi, correct) {
+    if (answers[qi] !== null) return; // already answered
+    answers[qi] = correct;
+    const btns = btn.closest('.quiz-q').querySelectorAll('.option-btn');
+    btns.forEach(b => b.disabled = true);
+    btn.classList.add(correct ? 'correct' : 'wrong');
+    const fb = document.getElementById('fb'+qi);
+    fb.textContent = correct ? '✓ ' + feedbacks[qi] : '✗ ' + wrongs[qi];
+    fb.className = 'feedback show ' + (correct ? 'ok' : 'no');
+    checkQuizDone();
+  }
+
+  function checkQuizDone() {
+    if (answers.every(a => a !== null) && !quizDone) {
+      quizDone = true;
+      const score = answers.filter(Boolean).length;
+      const sd = document.getElementById('scoreDisplay');
+      sd.classList.add('show');
+      document.getElementById('scoreNum').textContent = score + '/8';
+      let msg = '';
+      if (score === 8) msg = 'Täydellinen tulos! Hallitset teorian erinomaisesti. 🎉';
+      else if (score >= 6) msg = 'Hienoa! Ymmärrät teorian hyvin. Kerrataan yhdessä kohdat joissa oli epäselvyyttä.';
+      else if (score >= 4) msg = 'Hyvä alku! Palaa käsiteosioon ja kerrataan keskeisiä kohtia.';
+      else msg = 'Teoriaan on vielä hyvä palata. Käy konstruktit ja käsitteet uudelleen läpi — se kannattaa!';
+      document.getElementById('scoreTxt').textContent = msg;
+    }
+  }
+
+  // init
+  updateProgress();
+</script>
+</body>
+</html>
